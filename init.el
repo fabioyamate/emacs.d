@@ -101,7 +101,11 @@
 ;; personal indentation width, while maintaining the style (and
 ;; meaning) of any files you load.
 (setq-default indent-tabs-mode nil)   ;; don't use tabs to indent
-(setq-default tab-width 8)            ;; but maintain correct appearance
+(setq-default tab-width 4)            ;; but maintain correct appearance
+
+;; font
+(set-face-attribute 'default nil :height 140)
+(set-frame-font "Hack")
 
 ;; Newline at end of file
 (setq require-final-newline t)
