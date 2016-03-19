@@ -182,10 +182,10 @@ Start `ielm' if it's not already running."
   :config
   (add-hook 'ielm-mode-hook #'eldoc-mode))
 
-(use-package zenburn-theme
+(use-package solarized-theme
   :ensure t
   :config
-  (load-theme 'zenburn t))
+  (load-theme 'solarized-dark t))
 
 ;; highlight the current line
 (global-hl-line-mode +1)
