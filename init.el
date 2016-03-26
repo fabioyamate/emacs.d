@@ -358,6 +358,11 @@ Start `ielm' if it's not already running."
   (add-hook 'cider-repl-mode-hook #'eldoc-mode)
   (add-hook 'cider-repl-mode-hook #'paredit-mode))
 
+(use-package clj-refactor
+  :ensure t
+  :config
+  (add-hook 'clojure-mode-hook (lambda () (clj-refactor-mode 1))))
+
 (use-package erlang
   :ensure t)
 
