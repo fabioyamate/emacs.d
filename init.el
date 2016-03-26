@@ -361,7 +361,9 @@ Start `ielm' if it's not already running."
 (use-package clj-refactor
   :ensure t
   :config
-  (add-hook 'clojure-mode-hook (lambda () (clj-refactor-mode 1))))
+  (add-hook 'clojure-mode-hook (lambda ()
+                                 (clj-refactor-mode 1)
+                                 (yas-minor-mode 1))))
 
 (use-package erlang
   :ensure t)
