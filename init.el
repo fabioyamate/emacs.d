@@ -418,6 +418,11 @@ Start `ielm' if it's not already running."
   :bind (("C-c i" . imenu-anywhere)
          ("s-i" . imenu-anywhere)))
 
+(use-package haskell-mode
+  :ensure t
+  :config
+  (add-hook 'haskell-mode-hook #'hindent-mode))
+
 (use-package flyspell
   :config
   (when (eq system-type 'windows-nt)
@@ -508,7 +513,10 @@ Start `ielm' if it's not already running."
  ;; If there is more than one, they won't work right.
  '(safe-local-variable-values
    (quote
-    ((bug-reference-bug-regexp . "#\\(?2:[[:digit:]]+\\)")))))
+    ((bug-reference-bug-regexp . "#\\(?2:[[:digit:]]+\\)"))))
+
+ '(haskell-tags-on-save t))
+
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
