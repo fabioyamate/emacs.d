@@ -349,7 +349,20 @@ Start `ielm' if it's not already running."
   :ensure t
   :config
   (add-hook 'clojure-mode-hook #'paredit-mode)
-  (add-hook 'clojure-mode-hook #'subword-mode))
+  (add-hook 'clojure-mode-hook #'subword-mode)
+  (put-clojure-indent 'fact 0)
+  (put-clojure-indent 'facts 0)
+  (put-clojure-indent 'against-background 'defun)
+  (put-clojure-indent 'with-scopes 'defun)
+  (put-clojure-indent 'as-of '0)
+  (put-clojure-indent 'as-customer '0)
+  (put-clojure-indent 'as-admin '0)
+  (put-clojure-indent 'provided 0)
+  (put-clojure-indent 'flow 1)
+  (put-clojure-indent 'let-entities 1)
+  (put-clojure-indent 'mlet 'defun)
+  (put-clojure-indent 'alet 'defun)
+  )
 
 (use-package cider
   :ensure t
@@ -361,6 +374,7 @@ Start `ielm' if it's not already running."
 (use-package clj-refactor
   :ensure t
   :config
+  (setq cljr-favor-prefix-notation nil)
   (add-hook 'clojure-mode-hook (lambda ()
                                  (clj-refactor-mode 1)
                                  (yas-minor-mode 1))))
