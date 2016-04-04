@@ -434,7 +434,17 @@ Start `ielm' if it's not already running."
 
 (use-package haskell-mode
   :ensure t
+  :bind (("C-c C-l" . haskell-process-load-or-reload)
+         ("C-`" . haskell-interactive-bring)
+         ("C-c C-t" . haskell-process-do-type)
+         ("C-c C-i" . haskell-process-do-info))
   :config
+  (setq haskell-tags-on-save t)
+  (setq haskell-process-suggest-remove-import-lines t)
+  (setq haskell-process-auto-import-loaded-modules t)
+  (setq haskell-process-log t)
+  (add-hook 'haskell-mode-hook #'interactive-haskell-mode)
+  (add-hook 'haskell-mode-hook #'haskell-process)
   (add-hook 'haskell-mode-hook #'hindent-mode))
 
 (use-package flyspell
@@ -527,9 +537,7 @@ Start `ielm' if it's not already running."
  ;; If there is more than one, they won't work right.
  '(safe-local-variable-values
    (quote
-    ((bug-reference-bug-regexp . "#\\(?2:[[:digit:]]+\\)"))))
-
- '(haskell-tags-on-save t))
+    ((bug-reference-bug-regexp . "#\\(?2:[[:digit:]]+\\)")))))
 
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
