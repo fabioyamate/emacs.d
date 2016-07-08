@@ -476,6 +476,11 @@ Start `ielm' if it's not already running."
   :bind (("C-c i" . imenu-anywhere)
          ("s-i" . imenu-anywhere)))
 
+(use-package json-mode
+  :ensure t
+  :config
+  (add-to-list 'auto-mode-alist '("\\.json.base\\'" . json-mode)))
+
 (use-package haskell-mode
   :ensure t
   :bind (("C-c C-l" . haskell-process-load-or-reload)
