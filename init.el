@@ -221,6 +221,13 @@ Start `ielm' if it's not already running."
   :config
   (projectile-global-mode +1))
 
+(use-package helm-projectile
+  :ensure t
+  :config
+  (setq projectile-completion-system 'helm)
+  (setq projectile-completion-system 'helm)
+  (helm-projectile-on))
+
 (use-package pt
   :ensure t)
 
