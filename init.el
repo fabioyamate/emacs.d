@@ -196,7 +196,7 @@ Start `ielm' if it's not already running."
 (use-package solarized-theme
   :ensure t
   :config
-  (load-theme 'solarized-dark t))
+  (load-theme 'solarized-light t))
 
 ;; highlight the current line
 (global-hl-line-mode +1)
