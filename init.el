@@ -394,9 +394,10 @@ Start `ielm' if it's not already running."
   (put-clojure-indent 'facts 0)
   (put-clojure-indent 'against-background 'defun)
   (put-clojure-indent 'provided 'defun)
-  (put-clojure-indent 'flow 0)
+  (put-clojure-indent 'flow 'defun)
   (put-clojure-indent 'fnk 'defun)
   (put-clojure-indent 'mlet 'defun)
+  (put-clojure-indent 'branch 'defun)
   (put-clojure-indent 'alet 'defun)
 
   (put-clojure-indent 'with-scopes 'defun)
@@ -406,6 +407,16 @@ Start `ielm' if it's not already running."
   (put-clojure-indent 'let-entities 'defun)
   (put-clojure-indent 'request-context 'defun)
   (put-clojure-indent 'log-produced-messages 'defun)
+  (put-clojure-indent 'assert-request 'defun)
+  (put-clojure-indent 'assert-no-request 'defun)
+  (put-clojure-indent 'log-unconsumed-messages 'defun)
+  (put-clojure-indent 'redemption-version-updated 'defun)
+  (put-clojure-indent 'set-feed-version 'defun)
+  (put-clojure-indent 'feed-version 'defun)
+  (put-clojure-indent 'log-request-context 'defun)
+  (put-clojure-indent 'log-requests-delta 'defun)
+
+  (put-clojure-indent 'for-all 'defun)
   )
 
 (use-package cider
