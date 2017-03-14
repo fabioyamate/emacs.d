@@ -223,6 +223,7 @@ Start `ielm' if it's not already running."
 
 (use-package helm-projectile
   :ensure t
+  :bind (("C-t" . helm-projectile))
   :config
   (setq projectile-completion-system 'helm)
   (setq projectile-completion-system 'helm)
