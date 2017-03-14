@@ -491,7 +491,9 @@ Start `ielm' if it's not already running."
 (use-package json-mode
   :ensure t
   :config
-  (add-to-list 'auto-mode-alist '("\\.json.base\\'" . json-mode)))
+  (add-to-list 'auto-mode-alist '("\\.json.base\\'" . json-mode))
+  (make-local-variable 'js-indent-level)
+  (setq js-indent-level 4))
 
 (use-package haskell-mode
   :ensure t
@@ -603,6 +605,8 @@ Start `ielm' if it's not already running."
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
+ '(css-indent-offset 2)
+ '(js-indent-level 2)
  '(package-selected-packages
    (quote
     (rainbow-mode ztree zop-to-char zenburn-theme yasnippet yaml-mode which-key use-package super-save smex rainbow-delimiters pt projectile paredit noflet multiple-cursors move-text markdown-mode magit inflections inf-ruby inf-clojure imenu-anywhere ido-ubiquitous hydra flycheck flx-ido expand-region exec-path-from-shell evil erlang elisp-slime-nav edn easy-kill crux company cider avy anzu aggressive-indent ag)))
