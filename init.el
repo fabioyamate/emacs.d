@@ -299,21 +299,6 @@ Start `ielm' if it's not already running."
         recentf-auto-cleanup 'never)
   (recentf-mode +1))
 
-(use-package keyfreq
-  :ensure t
-  :config
-  (setq keyfreq-excluded-commands
-        '(self-insert-command
-          abort-recursive-edit
-          forward-char
-          backward-char
-          previous-line
-          next-line
-          left-char
-          right-char))
-  (keyfreq-mode +1)
-  (keyfreq-autosave-mode +1))
-
 (use-package windmove
   :config
   ;; use shift + arrow keys to switch between visible buffers
