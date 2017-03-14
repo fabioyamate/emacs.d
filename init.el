@@ -104,7 +104,7 @@
 (setq-default tab-width 4)            ;; but maintain correct appearance
 
 ;; font
-(set-face-attribute 'default nil :height 140)
+(set-face-attribute 'default nil :height 120)
 (set-frame-font "Hack")
 
 ;; Newline at end of file
