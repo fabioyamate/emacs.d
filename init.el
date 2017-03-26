@@ -546,7 +546,9 @@ Start `ielm' if it's not already running."
 (use-package aggressive-indent
   :ensure t
   :config
-  (global-aggressive-indent-mode +1))
+  ;; (global-aggressive-indent-mode +1)
+  (add-hook 'emacs-lisp-mode-hook #'aggressive-indent-mode)
+  (add-hook 'clojure-mode-hook #'aggressive-indent-mode))
 
 (use-package diff-hl
   :ensure t
