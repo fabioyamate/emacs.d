@@ -475,7 +475,7 @@ Start `ielm' if it's not already running."
 
 (use-package json-mode
   :ensure t
-  :mode "\\.json\\"
+  :mode "\\.json\\'"
   :init
   (setq js-indent-level 4)
   :config
@@ -484,7 +484,7 @@ Start `ielm' if it's not already running."
 
 (use-package haskell-mode
   :ensure t
-  :mode "\\.hs\\"
+  :mode "\\.hs\\'"
   :bind (:map haskell-mode-map
               ("M-." . haskell-mode-jump-to-def-or-tag)
               ("C-c C-c" . haskell-compile)
