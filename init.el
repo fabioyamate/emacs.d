@@ -42,9 +42,6 @@
 (unless package-archive-contents
   (package-refresh-contents))
 
-(setq user-full-name "Bozhidar Batsov"
-      user-mail-address "bozhidar@batsov.com")
-
 ;; Always load newest byte code
 (setq load-prefer-newer t)
 
