@@ -104,8 +104,8 @@
 (setq-default tab-width 4)            ;; but maintain correct appearance
 
 ;; font
-(set-face-attribute 'default nil :height 120)
-(set-frame-font "Hack")
+;; (set-face-attribute 'default 'bold)
+(set-default-font "Hack-14")
 
 ;; Newline at end of file
 (setq require-final-newline t)
@@ -196,7 +196,7 @@ Start `ielm' if it's not already running."
 (use-package solarized-theme
   :ensure t
   :config
-  (load-theme 'solarized-light t))
+  (load-theme 'solarized-dark t))
 
 ;; highlight the current line
 (global-hl-line-mode +1)
