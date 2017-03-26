@@ -475,25 +475,50 @@ Start `ielm' if it's not already running."
 
 (use-package json-mode
   :ensure t
+  :mode "\\.json\\"
+  :init
+  (setq js-indent-level 4)
   :config
   (add-to-list 'auto-mode-alist '("\\.json.base\\'" . json-mode))
-  (make-local-variable 'js-indent-level)
-  (setq js-indent-level 4))
+  (make-local-variable 'js-indent-level))
 
 (use-package haskell-mode
   :ensure t
-  :bind (("C-c C-l" . haskell-process-load-or-reload)
-         ("C-`" . haskell-interactive-bring)
-         ("C-c C-t" . haskell-process-do-type)
-         ("C-c C-i" . haskell-process-do-info))
-  :config
+  :mode "\\.hs\\"
+  :bind (:map haskell-mode-map
+              ("M-." . haskell-mode-jump-to-def-or-tag)
+              ("C-c C-c" . haskell-compile)
+              ("C-c C-l" . haskell-process-load-or-reload)
+              ("C-`" . haskell-interactive-bring)
+              ("C-c C-t" . haskell-process-do-type)
+              ("C-c C-i" . haskell-process-do-info))
+  :init
+  (setq haskell-stylish-on-save t)
   (setq haskell-tags-on-save t)
+
+  (setq haskell-compile-cabal-build-command "stack build")
+
   (setq haskell-process-suggest-remove-import-lines t)
   (setq haskell-process-auto-import-loaded-modules t)
   (setq haskell-process-log t)
-  (add-hook 'haskell-mode-hook #'interactive-haskell-mode)
-  (add-hook 'haskell-mode-hook #'haskell-process)
-  (add-hook 'haskell-mode-hook #'hindent-mode))
+  (setq haskell-process-type 'stack-ghci)
+  (setq haskell-indentation-layout-offset 4)
+  (setq haskell-indentation-left-offset 4)
+  :config
+  (add-hook 'haskell-mode-hook 'haskell-indentation-mode)
+  (add-hook 'haskell-mode-hook 'interactive-haskell-mode)
+  (add-hook 'haskell-mode-hook 'haskell-doc-mode)
+  (add-hook 'haskell-mode-hook 'structured-haskell-mode)
+  (add-hook 'haskell-mode-hook 'haskell-auto-insert-module-template)
+  (add-hook 'haskell-mode-hook 'haskell-process)
+  (add-hook 'haskell-mode-hook (lambda ()
+                                 (setq tab-width 4)
+                                 (ghc-init)
+                                 (hare-init)))
+  (add-hook 'haskell-mode-hook 'subword-mode)
+  (add-hook 'haskell-mode-hook #'rainbow-delimiters-mode)
+  ;; (add-hook 'haskell-mode-hook 'hindent-mode)
+  )
 
 (use-package flyspell
   :config
