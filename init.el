@@ -105,7 +105,7 @@
 
 ;; font
 ;; (set-face-attribute 'default 'bold)
-(set-default-font "Hack-14")
+(set-default-font "Hack-12")
 
 ;; Newline at end of file
 (setq require-final-newline t)
