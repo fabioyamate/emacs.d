@@ -35,6 +35,8 @@
 
 (add-to-list 'package-archives
              '("melpa" . "https://melpa.org/packages/") t)
+(add-to-list 'package-archives
+             '("melpa-stable" . "https://stable.melpa.org/packages/"))
 ;; keep the installed packages in .emacs.d
 (setq package-user-dir (expand-file-name "elpa" user-emacs-directory))
 (package-initialize)
@@ -105,7 +107,7 @@
 
 ;; font
 ;; (set-face-attribute 'default 'bold)
-(set-default-font "Hack-12")
+(set-default-font "Hack-16")
 
 ;; Newline at end of file
 (setq require-final-newline t)
