@@ -111,6 +111,7 @@
 
 ;; Newline at end of file
 (setq require-final-newline t)
+(setq-default truncate-lines 1)
 
 ;; delete the selection with a keypress
 (delete-selection-mode t)
@@ -205,7 +206,7 @@ Start `ielm' if it's not already running."
 
 (use-package avy
   :ensure t
-  :bind (("s-." . avy-goto-word-or-subword-1)
+  :bind (("<f18>" . avy-goto-word-or-subword-1)
          ("s-," . avy-goto-char))
   :config
   (setq avy-background t))
@@ -230,6 +231,10 @@ Start `ielm' if it's not already running."
   (setq projectile-completion-system 'helm)
   (setq projectile-completion-system 'helm)
   (helm-projectile-on))
+
+;; (use-package swiper-helm
+;;   :ensure t
+;;   :bind (("C-s" . swiper-helm)))
 
 (use-package pt
   :ensure t)
@@ -377,19 +382,19 @@ Start `ielm' if it's not already running."
   (add-hook 'clojure-mode-hook #'paredit-mode)
   (add-hook 'clojure-mode-hook #'subword-mode)
   (add-hook 'clojure-mode-hook #'rainbow-delimiters-mode)
-  (put-clojure-indent 'flow 1)
+  (put-clojure-indent 'flow 'defun)
   (put-clojure-indent 'fact 1)
   (put-clojure-indent 'facts 1)
-  (put-clojure-indent 'against-background 1)
-  (put-clojure-indent 'provided 1)
-  (put-clojure-indent 'as-customer 1)
+  (put-clojure-indent 'against-background 0)
+  (put-clojure-indent 'provided 0)
+  ;; (put-clojure-indent 'as-customer 1)
   (put-clojure-indent 'fnk 'defun)
   (put-clojure-indent 'mlet '1)
   (put-clojure-indent 'branch 'defun)
   (put-clojure-indent 'alet 'defun)
 
   (put-clojure-indent 'as-of 'defun)
-  (put-clojure-indent 'let-entities 3)
+  ;; (put-clojure-indent 'let-entities 3)
   (put-clojure-indent 'request-context 'defun)
   ;; (put-clojure-indent 'log-produced-messages 'defun)
   ;; (put-clojure-indent 'assert-request 'defun)
@@ -406,6 +411,7 @@ Start `ielm' if it's not already running."
 
 (use-package cider
   :ensure t
+  :pin melpa-stable
   :config
   (add-hook 'cider-mode-hook #'eldoc-mode)
   (add-hook 'cider-repl-mode-hook #'eldoc-mode)
@@ -416,6 +422,7 @@ Start `ielm' if it's not already running."
   :ensure t
   :config
   (setq cljr-favor-prefix-notation nil)
+  (setq cljr-auto-clean-ns t)
   (add-hook 'clojure-mode-hook (lambda ()
                                  (clj-refactor-mode 1)
                                  (yas-minor-mode 1))))
@@ -436,7 +443,7 @@ Start `ielm' if it's not already running."
         ido-auto-merge-work-directories-length -1)
   (ido-mode +1))
 
-(use-package ido-ubiquitous
+(use-package ido-completing-read+
   :ensure t
   :config
   (ido-ubiquitous-mode +1))
@@ -481,6 +488,10 @@ Start `ielm' if it's not already running."
   :config
   (add-to-list 'auto-mode-alist '("\\.json.base\\'" . json-mode))
   (make-local-variable 'js-indent-level))
+
+(use-package idris-mode
+  :ensure t
+  :mode "\\.idr\\'")
 
 (use-package haskell-mode
   :ensure t
@@ -616,10 +627,9 @@ Start `ielm' if it's not already running."
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(css-indent-offset 2)
- '(js-indent-level 2)
  '(package-selected-packages
    (quote
-    (rainbow-mode ztree zop-to-char zenburn-theme yasnippet yaml-mode which-key use-package super-save smex rainbow-delimiters pt projectile paredit noflet multiple-cursors move-text markdown-mode magit inflections inf-ruby inf-clojure imenu-anywhere ido-ubiquitous hydra flycheck flx-ido expand-region exec-path-from-shell evil erlang elisp-slime-nav edn easy-kill crux company cider avy anzu aggressive-indent ag)))
+    (rg helm-rg helm-projectile rainbow-mode ztree zop-to-char zenburn-theme yasnippet yaml-mode which-key use-package super-save smex rainbow-delimiters pt projectile paredit noflet multiple-cursors move-text markdown-mode magit inflections inf-ruby inf-clojure imenu-anywhere ido-ubiquitous hydra flycheck flx-ido expand-region exec-path-from-shell evil erlang elisp-slime-nav edn easy-kill crux company avy anzu aggressive-indent ag)))
  '(safe-local-variable-values
    (quote
     ((checkdoc-package-keywords-flag)
