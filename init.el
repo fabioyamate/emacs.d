@@ -36,7 +36,10 @@
 (add-to-list 'package-archives
              '("melpa" . "https://melpa.org/packages/") t)
 (add-to-list 'package-archives
+             '("elpa" . "https://elpa.gnu.org/packages/") t)
+(add-to-list 'package-archives
              '("melpa-stable" . "https://stable.melpa.org/packages/"))
+(setq gnutls-algorithm-priority "NORMAL:-VERS-TLS1.3")
 ;; keep the installed packages in .emacs.d
 (setq package-user-dir (expand-file-name "elpa" user-emacs-directory))
 (package-initialize)
@@ -107,7 +110,7 @@
 
 ;; font
 ;; (set-face-attribute 'default 'bold)
-(set-default-font "Hack-16")
+(set-frame-font "Hack-16")
 
 ;; Newline at end of file
 (setq require-final-newline t)
@@ -334,6 +337,14 @@ Start `ielm' if it's not already running."
   :config
   (global-anzu-mode))
 
+(use-package multiple-cursors
+  :ensure t
+  :config
+  (global-set-key (kbd "C-S-c C-S-c") 'mc/edit-lines)
+  (global-set-key (kbd "C->") 'mc/mark-next-like-this)
+  (global-set-key (kbd "C-<") 'mc/mark-previous-like-this)
+  (global-set-key (kbd "C-c C-<") 'mc/mark-all-like-this))
+
 (use-package easy-kill
   :ensure t
   :config
@@ -407,12 +418,15 @@ Start `ielm' if it's not already running."
   ;; (put-clojure-indent 'log-requests-delta 'defun)
 
   (put-clojure-indent 'for-all 'defun)
+  (setenv "LEIN_USE_BOOTCLASSPATH" "no")
   )
 
 (use-package cider
   :ensure t
-  :pin melpa-stable
   :config
+  (add-to-list 'cider-test-defining-forms "defflow")
+  (add-to-list 'cider-test-defining-forms "defjourney")
+  (add-to-list 'cider-test-defining-forms "defflow-i18n")
   (add-hook 'cider-mode-hook #'eldoc-mode)
   (add-hook 'cider-repl-mode-hook #'eldoc-mode)
   (add-hook 'cider-repl-mode-hook #'paredit-mode)
@@ -628,17 +642,13 @@ Start `ielm' if it's not already running."
  ;; If there is more than one, they won't work right.
  '(css-indent-offset 2)
  '(package-selected-packages
-   (quote
-    (rg helm-rg helm-projectile rainbow-mode ztree zop-to-char zenburn-theme yasnippet yaml-mode which-key use-package super-save smex rainbow-delimiters pt projectile paredit noflet multiple-cursors move-text markdown-mode magit inflections inf-ruby inf-clojure imenu-anywhere ido-ubiquitous hydra flycheck flx-ido expand-region exec-path-from-shell evil erlang elisp-slime-nav edn easy-kill crux company avy anzu aggressive-indent ag)))
+   '(ripgrep spinner cider rg helm-rg helm-projectile rainbow-mode ztree zop-to-char zenburn-theme yasnippet yaml-mode which-key use-package super-save smex rainbow-delimiters pt projectile paredit noflet multiple-cursors move-text markdown-mode magit inflections inf-ruby inf-clojure imenu-anywhere ido-ubiquitous hydra flycheck flx-ido expand-region exec-path-from-shell evil erlang elisp-slime-nav edn easy-kill crux company avy anzu aggressive-indent ag))
  '(safe-local-variable-values
-   (quote
-    ((checkdoc-package-keywords-flag)
+   '((checkdoc-package-keywords-flag)
      (eval when
-           (require
-            (quote rainbow-mode)
-            nil t)
+           (require 'rainbow-mode nil t)
            (rainbow-mode 1))
-     (bug-reference-bug-regexp . "#\\(?2:[[:digit:]]+\\)")))))
+     (bug-reference-bug-regexp . "#\\(?2:[[:digit:]]+\\)"))))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
