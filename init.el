@@ -503,6 +503,14 @@ Start `ielm' if it's not already running."
   (add-to-list 'auto-mode-alist '("\\.json.base\\'" . json-mode))
   (make-local-variable 'js-indent-level))
 
+(use-package elm-mode
+  :ensure t
+  :mode "\\.elm\\'"
+  :init
+  (setq elm-mode-hook '(elm-indent-simple-mode))
+  :config
+  (add-hook 'elm-mode-hook 'elm-format-on-save-mode))
+
 (use-package idris-mode
   :ensure t
   :mode "\\.idr\\'")
