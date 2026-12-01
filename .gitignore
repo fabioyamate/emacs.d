@@ -1,11 +1,34 @@
-*~
+# Byte-compiled and native-compiled files
 *.elc
-auto-save-list
+*.eln
+eln-cache/
+
+# Lockfiles, backups, and auto-saves
+.#*
+\#*#
+*~
+auto-save-list/
+
+# Package managers
+elpa/
+straight/
+elpaca/
+
+# Emacs Lisp Data, caches, and session state
+*.eld
+*.cache
+*-cache/
+places
 recentf
+history
 savehist
+bookmarks
+tramp
+projects
+
+recentf
 saveplace
 eshell
-elpa
 semanticdb
 url
 ede-projects.el
@@ -17,10 +40,8 @@ savefile/
 projectile-bookmarks.eld
 session*
 .cask
-tramp
 /var/pcache
 smex-items
 ido.last
 projectile.cache
 transient
-eln-cache
