@@ -1,4 +1,4 @@
-;;; init.el --- Bozhidar's Emacs configuration
+;;; init.el --- Bozhidar's Emacs configuration -*- lexical-binding: t; -*-
 ;;
 ;; Copyright (c) 2016 Bozhidar Batsov
 ;;
@@ -187,7 +187,6 @@ Start `ielm' if it's not already running."
     (crux-start-or-switch-to 'ielm "*ielm*"))
 
   (add-hook 'emacs-lisp-mode-hook #'eldoc-mode)
-  (add-hook 'emacs-lisp-mode-hook #'rainbow-delimiters-mode)
   (define-key emacs-lisp-mode-map (kbd "C-c C-z") #'bozhidar-visit-ielm)
   (define-key emacs-lisp-mode-map (kbd "C-c C-c") #'eval-defun)
   (define-key emacs-lisp-mode-map (kbd "C-c C-b") #'eval-buffer)
@@ -196,8 +195,7 @@ Start `ielm' if it's not already running."
 
 (use-package ielm
   :config
-  (add-hook 'ielm-mode-hook #'eldoc-mode)
-  (add-hook 'ielm-mode-hook #'rainbow-delimiters-mode))
+  (add-hook 'ielm-mode-hook #'eldoc-mode))
 
 (use-package solarized-theme
   :ensure t
@@ -225,7 +223,7 @@ Start `ielm' if it's not already running."
   :ensure t
   :bind ("s-p" . projectile-command-map)
   :config
-  (projectile-global-mode +1))
+  (projectile-mode +1))
 
 (use-package helm-projectile
   :ensure t
@@ -363,7 +361,12 @@ Start `ielm' if it's not already running."
    ([(meta shift down)] . move-text-down)))
 
 (use-package rainbow-delimiters
-  :ensure t)
+  :ensure t
+  :config
+  ;; Generating package autoloads can run Emacs Lisp mode hooks.
+  (dolist (hook '(emacs-lisp-mode-hook ielm-mode-hook clojure-mode-hook
+                  cider-repl-mode-hook haskell-mode-hook))
+    (add-hook hook #'rainbow-delimiters-mode)))
 
 (use-package rainbow-mode
   :ensure t
@@ -392,7 +395,6 @@ Start `ielm' if it's not already running."
   :config
   (add-hook 'clojure-mode-hook #'paredit-mode)
   (add-hook 'clojure-mode-hook #'subword-mode)
-  (add-hook 'clojure-mode-hook #'rainbow-delimiters-mode)
   (put-clojure-indent 'flow 'defun)
   (put-clojure-indent 'fact 1)
   (put-clojure-indent 'facts 1)
@@ -424,13 +426,13 @@ Start `ielm' if it's not already running."
 (use-package cider
   :ensure t
   :config
-  (add-to-list 'cider-test-defining-forms "defflow")
-  (add-to-list 'cider-test-defining-forms "defjourney")
-  (add-to-list 'cider-test-defining-forms "defflow-i18n")
+  (when (boundp 'cider-test-defining-forms)
+    (add-to-list 'cider-test-defining-forms "defflow")
+    (add-to-list 'cider-test-defining-forms "defjourney")
+    (add-to-list 'cider-test-defining-forms "defflow-i18n"))
   (add-hook 'cider-mode-hook #'eldoc-mode)
   (add-hook 'cider-repl-mode-hook #'eldoc-mode)
-  (add-hook 'cider-repl-mode-hook #'paredit-mode)
-  (add-hook 'cider-repl-mode-hook #'rainbow-delimiters-mode))
+  (add-hook 'cider-repl-mode-hook #'paredit-mode))
 
 (use-package clj-refactor
   :ensure t
@@ -547,7 +549,6 @@ Start `ielm' if it's not already running."
   (add-hook 'haskell-mode-hook (lambda ()
                                  (setq tab-width 4)))
   (add-hook 'haskell-mode-hook 'subword-mode)
-  (add-hook 'haskell-mode-hook #'rainbow-delimiters-mode)
   ;; (add-hook 'haskell-mode-hook 'hindent-mode)
   )
 
@@ -650,12 +651,17 @@ Start `ielm' if it's not already running."
  ;; If there is more than one, they won't work right.
  '(css-indent-offset 2)
  '(package-selected-packages
-   '(ripgrep spinner cider rg helm-rg helm-projectile rainbow-mode ztree zop-to-char zenburn-theme yasnippet yaml-mode which-key use-package super-save smex rainbow-delimiters pt projectile paredit noflet multiple-cursors move-text markdown-mode magit inflections inf-ruby inf-clojure imenu-anywhere ido-ubiquitous hydra flycheck flx-ido expand-region exec-path-from-shell evil erlang elisp-slime-nav edn easy-kill crux company avy anzu aggressive-indent ag))
+   '(ag aggressive-indent anzu avy cider company crux easy-kill edn
+        elisp-slime-nav erlang evil exec-path-from-shell expand-region
+        flx-ido flycheck helm-projectile helm-rg hydra ido-ubiquitous
+        imenu-anywhere inf-clojure inf-ruby inflections magit
+        markdown-mode move-text multiple-cursors noflet paredit
+        projectile pt rainbow-delimiters rainbow-mode rg ripgrep smex
+        spinner super-save use-package which-key yaml-mode yasnippet
+        zenburn-theme zop-to-char ztree))
  '(safe-local-variable-values
    '((checkdoc-package-keywords-flag)
-     (eval when
-           (require 'rainbow-mode nil t)
-           (rainbow-mode 1))
+     (eval when (require 'rainbow-mode nil t) (rainbow-mode 1))
      (bug-reference-bug-regexp . "#\\(?2:[[:digit:]]+\\)"))))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
