@@ -252,13 +252,23 @@ Start `ielm' if it's not already running."
 
 (use-package paredit
   :ensure t
+  :hook ((emacs-lisp-mode . paredit-mode)
+         ;; enable in the *scratch* buffer
+         (lisp-interaction-mode . paredit-mode)
+         (ielm-mode . paredit-mode)
+         (lisp-mode . paredit-mode)
+         (eval-expression-minibuffer-setup . paredit-mode)
+         (clojure-mode . paredit-mode)
+         (cider-repl-mode . paredit-mode))
+  :bind (:map paredit-mode-map
+              ;; Libera M-? para xref-find-references no Emacs 29+
+              ("M-?" . nil)))
+
+(use-package yasnippet
+  :ensure t
+  :hook (clojure-mode . yas-minor-mode)
   :config
-  (add-hook 'emacs-lisp-mode-hook #'paredit-mode)
-  ;; enable in the *scratch* buffer
-  (add-hook 'lisp-interaction-mode-hook #'paredit-mode)
-  (add-hook 'ielm-mode-hook #'paredit-mode)
-  (add-hook 'lisp-mode-hook #'paredit-mode)
-  (add-hook 'eval-expression-minibuffer-setup-hook #'paredit-mode))
+  (yas-reload-all))
 
 (use-package paren
   :config
@@ -362,16 +372,15 @@ Start `ielm' if it's not already running."
 
 (use-package rainbow-delimiters
   :ensure t
-  :config
-  ;; Generating package autoloads can run Emacs Lisp mode hooks.
-  (dolist (hook '(emacs-lisp-mode-hook ielm-mode-hook clojure-mode-hook
-                  cider-repl-mode-hook haskell-mode-hook))
-    (add-hook hook #'rainbow-delimiters-mode)))
+  :hook ((emacs-lisp-mode . rainbow-delimiters-mode)
+         (ielm-mode . rainbow-delimiters-mode)
+         (clojure-mode . rainbow-delimiters-mode)
+         (cider-repl-mode . rainbow-delimiters-mode)
+         (haskell-mode . rainbow-delimiters-mode)))
 
 (use-package rainbow-mode
   :ensure t
-  :config
-  (add-hook 'prog-mode-hook #'rainbow-mode))
+  :hook (prog-mode . rainbow-mode))
 
 (use-package whitespace
   :init
@@ -392,9 +401,10 @@ Start `ielm' if it's not already running."
 
 (use-package clojure-mode
   :ensure t
+  :hook (clojure-mode . subword-mode)
+  :init
+  (setenv "LEIN_USE_BOOTCLASSPATH" "no")
   :config
-  (add-hook 'clojure-mode-hook #'paredit-mode)
-  (add-hook 'clojure-mode-hook #'subword-mode)
   (put-clojure-indent 'flow 'defun)
   (put-clojure-indent 'fact 1)
   (put-clojure-indent 'facts 1)
@@ -402,10 +412,9 @@ Start `ielm' if it's not already running."
   (put-clojure-indent 'provided 0)
   ;; (put-clojure-indent 'as-customer 1)
   (put-clojure-indent 'fnk 'defun)
-  (put-clojure-indent 'mlet '1)
+  (put-clojure-indent 'mlet 1)
   (put-clojure-indent 'branch 'defun)
   (put-clojure-indent 'alet 'defun)
-
   (put-clojure-indent 'as-of 'defun)
   ;; (put-clojure-indent 'let-entities 3)
   (put-clojure-indent 'request-context 'defun)
@@ -418,30 +427,26 @@ Start `ielm' if it's not already running."
   ;; (put-clojure-indent 'feed-version 'defun)
   ;; (put-clojure-indent 'log-request-context 'defun)
   ;; (put-clojure-indent 'log-requests-delta 'defun)
-
-  (put-clojure-indent 'for-all 'defun)
-  (setenv "LEIN_USE_BOOTCLASSPATH" "no")
-  )
+  (put-clojure-indent 'for-all 'defun))
 
 (use-package cider
   :ensure t
+  :hook ((cider-mode . eldoc-mode)
+         (cider-repl-mode . eldoc-mode))
   :config
-  (when (boundp 'cider-test-defining-forms)
+  (with-eval-after-load 'cider-test
     (add-to-list 'cider-test-defining-forms "defflow")
     (add-to-list 'cider-test-defining-forms "defjourney")
-    (add-to-list 'cider-test-defining-forms "defflow-i18n"))
-  (add-hook 'cider-mode-hook #'eldoc-mode)
-  (add-hook 'cider-repl-mode-hook #'eldoc-mode)
-  (add-hook 'cider-repl-mode-hook #'paredit-mode))
+    (add-to-list 'cider-test-defining-forms "defflow-i18n")))
 
 (use-package clj-refactor
   :ensure t
+  :hook (clojure-mode . clj-refactor-mode)
+  :custom
+  (cljr-favor-prefix-notation nil)
+  (cljr-auto-clean-ns t)
   :config
-  (setq cljr-favor-prefix-notation nil)
-  (setq cljr-auto-clean-ns t)
-  (add-hook 'clojure-mode-hook (lambda ()
-                                 (clj-refactor-mode 1)
-                                 (yas-minor-mode 1))))
+  (cljr-add-keybindings-with-prefix "C-c C-m"))
 
 (use-package erlang
   :ensure t)
@@ -602,10 +607,8 @@ Start `ielm' if it's not already running."
 
 (use-package aggressive-indent
   :ensure t
-  :config
-  ;; (global-aggressive-indent-mode +1)
-  (add-hook 'emacs-lisp-mode-hook #'aggressive-indent-mode)
-  (add-hook 'clojure-mode-hook #'aggressive-indent-mode))
+  :hook ((emacs-lisp-mode . aggressive-indent-mode)
+         (clojure-mode . aggressive-indent-mode)))
 
 (use-package diff-hl
   :ensure t
