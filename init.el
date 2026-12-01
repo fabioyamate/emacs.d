@@ -1,33 +1,4 @@
-;;; init.el --- Bozhidar's Emacs configuration -*- lexical-binding: t; -*-
-;;
-;; Copyright (c) 2016 Bozhidar Batsov
-;;
-;; Author: Bozhidar Batsov <bozhidar@batsov.com>
-;; URL: https://github.com/bbatsov/emacs.d
-;; Keywords: convenience
-
-;; This file is not part of GNU Emacs.
-
-;;; Commentary:
-
-;; This is my personal Emacs configuration.  Nothing more, nothing less.
-
-;;; License:
-
-;; This program is free software; you can redistribute it and/or
-;; modify it under the terms of the GNU General Public License
-;; as published by the Free Software Foundation; either version 3
-;; of the License, or (at your option) any later version.
-;;
-;; This program is distributed in the hope that it will be useful,
-;; but WITHOUT ANY WARRANTY; without even the implied warranty of
-;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-;; GNU General Public License for more details.
-;;
-;; You should have received a copy of the GNU General Public License
-;; along with GNU Emacs; see the file COPYING.  If not, write to the
-;; Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
-;; Boston, MA 02110-1301, USA.
+;;; init.el --- -*- lexical-binding: t; -*-
 
 ;;; Code:
 
@@ -39,7 +10,6 @@
              '("elpa" . "https://elpa.gnu.org/packages/") t)
 (add-to-list 'package-archives
              '("melpa-stable" . "https://stable.melpa.org/packages/"))
-(setq gnutls-algorithm-priority "NORMAL:-VERS-TLS1.3")
 ;; keep the installed packages in .emacs.d
 (setq package-user-dir (expand-file-name "elpa" user-emacs-directory))
 (package-initialize)
@@ -172,9 +142,6 @@
 ;; smart tab behavior - indent or complete
 (setq tab-always-indent 'complete)
 
-(unless (package-installed-p 'use-package)
-  (package-install 'use-package))
-
 (require 'use-package)
 (setq use-package-verbose t)
 
@@ -221,21 +188,12 @@ Start `ielm' if it's not already running."
 
 (use-package projectile
   :ensure t
-  :bind ("s-p" . projectile-command-map)
+  :bind (("s-p" . projectile-command-map)
+         ("C-t" . projectile-find-file))
+  :custom
+  (projectile-completion-system 'ido)
   :config
   (projectile-mode +1))
-
-(use-package helm-projectile
-  :ensure t
-  :bind (("C-t" . helm-projectile))
-  :config
-  (setq projectile-completion-system 'helm)
-  (setq projectile-completion-system 'helm)
-  (helm-projectile-on))
-
-;; (use-package swiper-helm
-;;   :ensure t
-;;   :bind (("C-s" . swiper-helm)))
 
 (use-package pt
   :ensure t)
@@ -452,29 +410,33 @@ Start `ielm' if it's not already running."
   :ensure t)
 
 (use-package ido
-  :ensure t
+  :ensure nil
+  :custom
+  (ido-enable-prefix nil)
+  (ido-enable-flex-matching t)
+  (ido-create-new-buffer 'always)
+  (ido-use-filename-at-point 'guess)
+  (ido-max-prospects 10)
+  (ido-save-directory-list-file (expand-file-name "ido.hist" bozhidar-savefile-dir))
+  (ido-default-file-method 'selected-window)
+  (ido-auto-merge-work-directories-length -1)
   :config
-  (setq ido-enable-prefix nil
-        ido-enable-flex-matching t
-        ido-create-new-buffer 'always
-        ido-use-filename-at-point 'guess
-        ido-max-prospects 10
-        ido-save-directory-list-file (expand-file-name "ido.hist" bozhidar-savefile-dir)
-        ido-default-file-method 'selected-window
-        ido-auto-merge-work-directories-length -1)
   (ido-mode +1))
 
 (use-package ido-completing-read+
   :ensure t
+  :after ido
   :config
   (ido-ubiquitous-mode +1))
 
 (use-package flx-ido
   :ensure t
-  :config
-  (flx-ido-mode +1)
+  :after ido
+  :custom
   ;; disable ido faces to see flx highlights
-  (setq ido-use-faces nil))
+  (ido-use-faces nil)
+  :config
+  (flx-ido-mode +1))
 
 (use-package smex
   :ensure t
