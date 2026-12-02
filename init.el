@@ -474,9 +474,6 @@
   :hook ((elm-mode . elm-indent-simple-mode)
          (elm-mode . elm-format-on-save-mode)))
 
-(use-package idris-mode
-  :mode "\\.idr\\'")
-
 (use-package haskell-mode
   :mode "\\.hs\\'"
   :bind (:map haskell-mode-map
