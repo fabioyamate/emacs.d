@@ -1,413 +1,237 @@
 ;;; init.el --- -*- lexical-binding: t; -*-
-
+;;; Commentary:
 ;;; Code:
+;; ============================================================================
+;; 1. Performance de Startup & Gerenciamento de Pacotes (Emacs 29+)
+;; ============================================================================
+
+;; Aumenta o threshold do GC durante o boot para acelerar a leitura do init.el
+(setq gc-cons-threshold (* 50 1024 1024))
+;; Restaura para 16MB após o startup para evitar travamentos durante a digitação
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (setq gc-cons-threshold (* 16 1024 1024))))
+
+(setq load-prefer-newer t)
 
 (require 'package)
+(setq package-archives
+      '(("gnu"    . "https://elpa.gnu.org/packages/")
+        ("nongnu" . "https://elpa.nongnu.org/nongnu/")
+        ("melpa"  . "https://melpa.org/packages/")))
 
-(add-to-list 'package-archives
-             '("melpa" . "https://melpa.org/packages/") t)
-(add-to-list 'package-archives
-             '("elpa" . "https://elpa.gnu.org/packages/") t)
-(add-to-list 'package-archives
-             '("melpa-stable" . "https://stable.melpa.org/packages/"))
-;; keep the installed packages in .emacs.d
 (setq package-user-dir (expand-file-name "elpa" user-emacs-directory))
 (package-initialize)
-;; update the package metadata is the local cache is missing
+
 (unless package-archive-contents
   (package-refresh-contents))
 
-;; Always load newest byte code
-(setq load-prefer-newer t)
+;; use-package já é nativo no Emacs 29+ (não precisa de require nem package-install)
+(setq use-package-always-ensure t)
+(setq use-package-verbose t)
 
-;; reduce the frequency of garbage collection by making it happen on
-;; each 50MB of allocated data (the default is on every 0.76MB)
-(setq gc-cons-threshold 50000000)
+;; Isola variáveis geradas pelo Customize fora do init.el
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+(when (file-exists-p custom-file)
+  (load custom-file))
 
-;; warn when opening files bigger than 100MB
-(setq large-file-warning-threshold 100000000)
+;; ============================================================================
+;; 2. Interface, Arquivos e Configurações Gerais
+;; ============================================================================
 
 (defconst bozhidar-savefile-dir (expand-file-name "savefile" user-emacs-directory))
-
-;; create the savefile dir if it doesn't exist
 (unless (file-exists-p bozhidar-savefile-dir)
-  (make-directory bozhidar-savefile-dir))
+  (make-directory bozhidar-savefile-dir t))
 
-;; the toolbar is just a waste of valuable screen estate
-;; in a tty tool-bar-mode does not properly auto-load, and is
-;; already disabled anyway
-(when (fboundp 'tool-bar-mode)
-  (tool-bar-mode -1))
-
+(when (fboundp 'tool-bar-mode) (tool-bar-mode -1))
 (menu-bar-mode -1)
-(toggle-scroll-bar -1)
-
-;; the blinking cursor is nothing, but an annoyance
+(when (fboundp 'scroll-bar-mode) (scroll-bar-mode -1))
 (blink-cursor-mode -1)
 
-;; disable the annoying bell ring
-(setq ring-bell-function 'ignore)
-
-;; disable startup screen
-(setq inhibit-startup-screen t)
-
-;; nice scrolling
-(setq scroll-margin 0
+(setq ring-bell-function 'ignore
+      inhibit-startup-screen t
+      scroll-margin 0
       scroll-conservatively 100000
-      scroll-preserve-screen-position 1)
+      scroll-preserve-screen-position 1
+      require-final-newline t
+      tab-always-indent 'complete
+      large-file-warning-threshold 100000000)
 
-;; mode line settings
+(setq-default indent-tabs-mode nil
+              tab-width 4
+              truncate-lines t)
+
 (line-number-mode t)
 (column-number-mode t)
 (size-indication-mode t)
-
-;; enable y/n answers
+(delete-selection-mode t)
+(global-auto-revert-mode t)
+(global-hl-line-mode 1)
 (fset 'yes-or-no-p 'y-or-n-p)
 
-;; more useful frame title, that show either a file or a
-;; buffer name (if the buffer isn't visiting a file)
 (setq frame-title-format
       '((:eval (if (buffer-file-name)
                    (abbreviate-file-name (buffer-file-name))
                  "%b"))))
 
-;; Emacs modes typically provide a standard means to change the
-;; indentation width -- eg. c-basic-offset: use that to adjust your
-;; personal indentation width, while maintaining the style (and
-;; meaning) of any files you load.
-(setq-default indent-tabs-mode nil)   ;; don't use tabs to indent
-(setq-default tab-width 4)            ;; but maintain correct appearance
+;; Fonte protegida para não falhar em modo terminal (-nw)
+(when (display-graphic-p)
+  (set-frame-font "Hack-16" nil t))
 
-;; font
-;; (set-face-attribute 'default 'bold)
-(set-frame-font "Hack-16")
+;; Backups e autosaves no diretório temporário
+(setq backup-directory-alist `((".*" . ,temporary-file-directory))
+      auto-save-file-name-transforms `((".*" ,temporary-file-directory t)))
 
-;; Newline at end of file
-(setq require-final-newline t)
-(setq-default truncate-lines 1)
-
-;; delete the selection with a keypress
-(delete-selection-mode t)
-
-;; store all backup and autosave files in the tmp dir
-(setq backup-directory-alist
-      `((".*" . ,temporary-file-directory)))
-(setq auto-save-file-name-transforms
-      `((".*" ,temporary-file-directory t)))
-
-;; revert buffers automatically when underlying files are changed externally
-(global-auto-revert-mode t)
-
+;; UTF-8
 (prefer-coding-system 'utf-8)
 (set-default-coding-systems 'utf-8)
 (set-terminal-coding-system 'utf-8)
 (set-keyboard-coding-system 'utf-8)
 
-;; hippie expand is dabbrev expand on steroids
-(setq hippie-expand-try-functions-list '(try-expand-dabbrev
-                                         try-expand-dabbrev-all-buffers
-                                         try-expand-dabbrev-from-kill
-                                         try-complete-file-name-partially
-                                         try-complete-file-name
-                                         try-expand-all-abbrevs
-                                         try-expand-list
-                                         try-expand-line
-                                         try-complete-lisp-symbol-partially
-                                         try-complete-lisp-symbol))
+;; Hippie expand
+(setq hippie-expand-try-functions-list
+      '(try-expand-dabbrev
+        try-expand-dabbrev-all-buffers
+        try-expand-dabbrev-from-kill
+        try-complete-file-name-partially
+        try-complete-file-name
+        try-expand-all-abbrevs
+        try-expand-list
+        try-expand-line
+        try-complete-lisp-symbol-partially
+        try-complete-lisp-symbol))
 
-;; use hippie-expand instead of dabbrev
+;; Atalhos globais
 (global-set-key (kbd "M-/") #'hippie-expand)
 (global-set-key (kbd "s-/") #'hippie-expand)
-
-;; replace buffer-menu with ibuffer
 (global-set-key (kbd "C-x C-b") #'ibuffer)
-
-;; align code in a pretty way
 (global-set-key (kbd "C-x \\") #'align-regexp)
-
-;; extend the help commands
-(define-key 'help-command (kbd "C-f") #'find-function)
-(define-key 'help-command (kbd "C-k") #'find-function-on-key)
-(define-key 'help-command (kbd "C-v") #'find-variable)
-(define-key 'help-command (kbd "C-l") #'find-library)
-
-(define-key 'help-command (kbd "C-i") #'info-display-manual)
-
-;; misc useful keybindings
 (global-set-key (kbd "s-<") #'beginning-of-buffer)
 (global-set-key (kbd "s->") #'end-of-buffer)
 (global-set-key (kbd "s-q") #'fill-paragraph)
 (global-set-key (kbd "s-x") #'execute-extended-command)
 
-;; smart tab behavior - indent or complete
-(setq tab-always-indent 'complete)
+(define-key 'help-command (kbd "C-f") #'find-function)
+(define-key 'help-command (kbd "C-k") #'find-function-on-key)
+(define-key 'help-command (kbd "C-v") #'find-variable)
+(define-key 'help-command (kbd "C-l") #'find-library)
+(define-key 'help-command (kbd "C-i") #'info-display-manual)
 
-(require 'use-package)
-(setq use-package-verbose t)
+;; ============================================================================
+;; 3. Pacotes Nativos (Built-in -> :ensure nil)
+;; ============================================================================
 
 (use-package lisp-mode
+  :ensure nil
+  :hook ((emacs-lisp-mode . eldoc-mode)
+         (lisp-interaction-mode . eldoc-mode)
+         (eval-expression-minibuffer-setup . eldoc-mode))
+  :bind (:map emacs-lisp-mode-map
+              ("C-c C-z" . bozhidar-visit-ielm)
+              ("C-c C-c" . eval-defun)
+              ("C-c C-b" . eval-buffer))
   :config
   (defun bozhidar-visit-ielm ()
-    "Switch to default `ielm' buffer.
-Start `ielm' if it's not already running."
+    "Switch to default `ielm' buffer. Start `ielm' if it's not already running."
     (interactive)
-    (crux-start-or-switch-to 'ielm "*ielm*"))
-
-  (add-hook 'emacs-lisp-mode-hook #'eldoc-mode)
-  (define-key emacs-lisp-mode-map (kbd "C-c C-z") #'bozhidar-visit-ielm)
-  (define-key emacs-lisp-mode-map (kbd "C-c C-c") #'eval-defun)
-  (define-key emacs-lisp-mode-map (kbd "C-c C-b") #'eval-buffer)
-  (add-hook 'lisp-interaction-mode-hook #'eldoc-mode)
-  (add-hook 'eval-expression-minibuffer-setup-hook #'eldoc-mode))
+    (crux-start-or-switch-to 'ielm "*ielm*")))
 
 (use-package ielm
-  :config
-  (add-hook 'ielm-mode-hook #'eldoc-mode))
-
-(use-package solarized-theme
-  :ensure t
-  :config
-  (load-theme 'solarized-dark t))
-
-;; highlight the current line
-(global-hl-line-mode +1)
-
-(use-package avy
-  :ensure t
-  :bind (("<f18>" . avy-goto-word-or-subword-1)
-         ("s-," . avy-goto-char))
-  :config
-  (setq avy-background t))
-
-(use-package magit
-  :ensure t
-  :bind (("C-x g" . magit-status)))
-
-(use-package ag
-  :ensure t)
-
-(use-package projectile
-  :ensure t
-  :bind (("s-p" . projectile-command-map)
-         ("C-t" . projectile-find-file))
-  :custom
-  (projectile-completion-system 'ido)
-  :config
-  (projectile-mode +1))
-
-(use-package pt
-  :ensure t)
-
-(use-package expand-region
-  :ensure t
-  :bind ("C-=" . er/expand-region))
-
-(use-package elisp-slime-nav
-  :ensure t
-  :config
-  (dolist (hook '(emacs-lisp-mode-hook ielm-mode-hook))
-    (add-hook hook #'elisp-slime-nav-mode)))
-
-(use-package paredit
-  :ensure t
-  :hook ((emacs-lisp-mode . paredit-mode)
-         ;; enable in the *scratch* buffer
-         (lisp-interaction-mode . paredit-mode)
-         (ielm-mode . paredit-mode)
-         (lisp-mode . paredit-mode)
-         (eval-expression-minibuffer-setup . paredit-mode)
-         (clojure-mode . paredit-mode)
-         (cider-repl-mode . paredit-mode))
-  :bind (:map paredit-mode-map
-              ;; Libera M-? para xref-find-references no Emacs 29+
-              ("M-?" . nil)))
-
-(use-package yasnippet
-  :ensure t
-  :hook (clojure-mode . yas-minor-mode)
-  :config
-  (yas-reload-all))
+  :ensure nil
+  :hook (ielm-mode . eldoc-mode))
 
 (use-package paren
+  :ensure nil
   :config
-  (show-paren-mode +1))
+  (show-paren-mode 1))
 
 (use-package abbrev
+  :ensure nil
+  :custom
+  (save-abbrevs 'silently)
   :config
-  (setq save-abbrevs 'silently)
   (setq-default abbrev-mode t))
 
 (use-package uniquify
-  :config
-  (setq uniquify-buffer-name-style 'forward)
-  (setq uniquify-separator "/")
-  ;; rename after killing uniquified
-  (setq uniquify-after-kill-buffer-p t)
-  ;; don't muck with special buffers
-  (setq uniquify-ignore-buffers-re "^\\*"))
+  :ensure nil
+  :custom
+  (uniquify-buffer-name-style 'forward)
+  (uniquify-separator "/")
+  (uniquify-after-kill-buffer-p t)
+  (uniquify-ignore-buffers-re "^\\*"))
 
-;; saveplace remembers your location in a file when saving files
-(require 'saveplace)
 (use-package saveplace
+  :ensure nil
+  :custom
+  (save-place-file (expand-file-name "saveplace" bozhidar-savefile-dir))
   :config
-  (setq save-place-file (expand-file-name "saveplace" bozhidar-savefile-dir))
-  ;; activate it for all buffers
-  (setq-default save-place t))
+  (save-place-mode 1))
 
 (use-package savehist
+  :ensure nil
+  :custom
+  (savehist-additional-variables '(search-ring regexp-search-ring))
+  (savehist-autosave-interval 60)
+  (savehist-file (expand-file-name "savehist" bozhidar-savefile-dir))
   :config
-  (setq savehist-additional-variables
-        ;; search entries
-        '(search-ring regexp-search-ring)
-        ;; save every minute
-        savehist-autosave-interval 60
-        ;; keep the home clean
-        savehist-file (expand-file-name "savehist" bozhidar-savefile-dir))
-  (savehist-mode +1))
+  (savehist-mode 1))
 
 (use-package recentf
+  :ensure nil
+  :custom
+  (recentf-save-file (expand-file-name "recentf" bozhidar-savefile-dir))
+  (recentf-max-saved-items 500)
+  (recentf-max-menu-items 15)
+  (recentf-auto-cleanup 'never)
   :config
-  (setq recentf-save-file (expand-file-name "recentf" bozhidar-savefile-dir)
-        recentf-max-saved-items 500
-        recentf-max-menu-items 15
-        ;; disable recentf-cleanup on Emacs start, because it can cause
-        ;; problems with remote files
-        recentf-auto-cleanup 'never)
-  (recentf-mode +1))
+  (recentf-mode 1))
 
 (use-package windmove
+  :ensure nil
   :config
-  ;; use shift + arrow keys to switch between visible buffers
   (windmove-default-keybindings))
 
 (use-package dired
+  :ensure nil
+  :custom
+  (dired-recursive-deletes 'always)
+  (dired-recursive-copies 'always)
+  (dired-dwim-target t)
   :config
-  ;; dired - reuse current buffer by pressing 'a'
   (put 'dired-find-alternate-file 'disabled nil)
-
-  ;; always delete and copy recursively
-  (setq dired-recursive-deletes 'always)
-  (setq dired-recursive-copies 'always)
-
-  ;; if there is a dired buffer displayed in the next window, use its
-  ;; current subdir, instead of the current subdir of this dired buffer
-  (setq dired-dwim-target t)
-
-  ;; enable some really cool extensions like C-x C-j(dired-jump)
   (require 'dired-x))
 
-(use-package anzu
-  :ensure t
-  :bind (("M-%" . anzu-query-replace)
-         ("C-M-%" . anzu-query-replace-regexp))
-  :config
-  (global-anzu-mode))
+(use-package whitespace
+  :ensure nil
+  :hook ((prog-mode . whitespace-mode)
+         (text-mode . whitespace-mode)
+         (before-save . whitespace-cleanup))
+  :custom
+  (whitespace-style '(face tabs empty trailing)))
 
-(use-package multiple-cursors
-  :ensure t
-  :config
-  (global-set-key (kbd "C-S-c C-S-c") 'mc/edit-lines)
-  (global-set-key (kbd "C->") 'mc/mark-next-like-this)
-  (global-set-key (kbd "C-<") 'mc/mark-previous-like-this)
-  (global-set-key (kbd "C-c C-<") 'mc/mark-all-like-this))
+(use-package flyspell
+  :ensure nil
+  :hook ((text-mode . flyspell-mode)
+         (prog-mode . flyspell-prog-mode))
+  :init
+  (when (eq system-type 'windows-nt)
+    (add-to-list 'exec-path "C:/Program Files (x86)/Aspell/bin/"))
+  :custom
+  (ispell-program-name "aspell")
+  (ispell-extra-args '("--sug-mode=ultra")))
 
-(use-package easy-kill
-  :ensure t
+;; ============================================================================
+;; 4. Tema, Navegação & Completion (Ido + Projectile sem conflito com Helm)
+;; ============================================================================
+
+(use-package solarized-theme
   :config
-  (global-set-key [remap kill-ring-save] 'easy-kill))
+  (load-theme 'solarized-dark t))
 
 (use-package exec-path-from-shell
-  :ensure t
+  :if (memq window-system '(mac ns))
   :config
-  (when (memq window-system '(mac ns))
-    (exec-path-from-shell-initialize)))
-
-(use-package move-text
-  :ensure t
-  :bind
-  (([(meta shift up)] . move-text-up)
-   ([(meta shift down)] . move-text-down)))
-
-(use-package rainbow-delimiters
-  :ensure t
-  :hook ((emacs-lisp-mode . rainbow-delimiters-mode)
-         (ielm-mode . rainbow-delimiters-mode)
-         (clojure-mode . rainbow-delimiters-mode)
-         (cider-repl-mode . rainbow-delimiters-mode)
-         (haskell-mode . rainbow-delimiters-mode)))
-
-(use-package rainbow-mode
-  :ensure t
-  :hook (prog-mode . rainbow-mode))
-
-(use-package whitespace
-  :init
-  (dolist (hook '(prog-mode-hook text-mode-hook))
-    (add-hook hook #'whitespace-mode))
-  (add-hook 'before-save-hook #'whitespace-cleanup)
-  :config
-  (setq whitespace-style '(face tabs empty trailing)))
-
-(use-package inf-ruby
-  :ensure t
-  :config
-  (add-hook 'ruby-mode-hook #'inf-ruby-minor-mode))
-
-(use-package ruby-mode
-  :config
-  (add-hook 'ruby-mode-hook #'subword-mode))
-
-(use-package clojure-mode
-  :ensure t
-  :hook (clojure-mode . subword-mode)
-  :init
-  (setenv "LEIN_USE_BOOTCLASSPATH" "no")
-  :config
-  (put-clojure-indent 'flow 'defun)
-  (put-clojure-indent 'fact 1)
-  (put-clojure-indent 'facts 1)
-  (put-clojure-indent 'against-background 0)
-  (put-clojure-indent 'provided 0)
-  ;; (put-clojure-indent 'as-customer 1)
-  (put-clojure-indent 'fnk 'defun)
-  (put-clojure-indent 'mlet 1)
-  (put-clojure-indent 'branch 'defun)
-  (put-clojure-indent 'alet 'defun)
-  (put-clojure-indent 'as-of 'defun)
-  ;; (put-clojure-indent 'let-entities 3)
-  (put-clojure-indent 'request-context 'defun)
-  ;; (put-clojure-indent 'log-produced-messages 'defun)
-  ;; (put-clojure-indent 'assert-request 'defun)
-  ;; (put-clojure-indent 'assert-no-request 'defun)
-  ;; (put-clojure-indent 'log-unconsumed-messages 'defun)
-  ;; (put-clojure-indent 'redemption-version-updated 'defun)
-  ;; (put-clojure-indent 'set-feed-version 'defun)
-  ;; (put-clojure-indent 'feed-version 'defun)
-  ;; (put-clojure-indent 'log-request-context 'defun)
-  ;; (put-clojure-indent 'log-requests-delta 'defun)
-  (put-clojure-indent 'for-all 'defun))
-
-(use-package cider
-  :ensure t
-  :hook ((cider-mode . eldoc-mode)
-         (cider-repl-mode . eldoc-mode))
-  :config
-  (with-eval-after-load 'cider-test
-    (add-to-list 'cider-test-defining-forms "defflow")
-    (add-to-list 'cider-test-defining-forms "defjourney")
-    (add-to-list 'cider-test-defining-forms "defflow-i18n")))
-
-(use-package clj-refactor
-  :ensure t
-  :hook (clojure-mode . clj-refactor-mode)
-  :custom
-  (cljr-favor-prefix-notation nil)
-  (cljr-auto-clean-ns t)
-  :config
-  (cljr-add-keybindings-with-prefix "C-c C-m"))
-
-(use-package erlang
-  :ensure t)
+  (exec-path-from-shell-initialize))
 
 (use-package ido
   :ensure nil
@@ -421,125 +245,68 @@ Start `ielm' if it's not already running."
   (ido-default-file-method 'selected-window)
   (ido-auto-merge-work-directories-length -1)
   :config
-  (ido-mode +1))
+  (ido-mode 1))
 
 (use-package ido-completing-read+
-  :ensure t
   :after ido
   :config
-  (ido-ubiquitous-mode +1))
+  (ido-ubiquitous-mode 1))
 
 (use-package flx-ido
-  :ensure t
   :after ido
   :custom
-  ;; disable ido faces to see flx highlights
   (ido-use-faces nil)
   :config
-  (flx-ido-mode +1))
+  (flx-ido-mode 1))
 
 (use-package smex
-  :ensure t
   :bind ("M-x" . smex))
 
-(use-package markdown-mode
-  :ensure t)
-
-(use-package yaml-mode
-  :ensure t)
-
-(use-package company
-  :ensure t
+(use-package projectile
+  :bind (("s-p" . projectile-command-map)
+         ("C-t" . projectile-find-file))
+  :custom
+  (projectile-completion-system 'ido)
   :config
-  (global-company-mode))
+  (projectile-mode 1))
+
+(use-package avy
+  :bind (("<f18>" . avy-goto-word-or-subword-1)
+         ("s-," . avy-goto-char))
+  :custom
+  (avy-background t))
+
+(use-package expand-region
+  :bind ("C-=" . er/expand-region))
+
+(use-package anzu
+  :bind (("M-%" . anzu-query-replace)
+         ("C-M-%" . anzu-query-replace-regexp))
+  :config
+  (global-anzu-mode 1))
+
+(use-package multiple-cursors
+  :bind (("C-S-c C-S-c" . mc/edit-lines)
+         ("C->" . mc/mark-next-like-this)
+         ("C-<" . mc/mark-previous-like-this)
+         ("C-c C-<" . mc/mark-all-like-this)))
+
+(use-package easy-kill
+  :bind ([remap kill-ring-save] . easy-kill))
+
+(use-package move-text
+  :bind (([(meta shift up)] . move-text-up)
+         ([(meta shift down)] . move-text-down)))
 
 (use-package zop-to-char
-  :ensure t
   :bind (("M-z" . zop-up-to-char)
          ("M-Z" . zop-to-char)))
 
 (use-package imenu-anywhere
-  :ensure t
   :bind (("C-c i" . imenu-anywhere)
          ("s-i" . imenu-anywhere)))
 
-(use-package json-mode
-  :ensure t
-  :mode "\\.json\\'"
-  :init
-  (setq js-indent-level 4)
-  :config
-  (add-to-list 'auto-mode-alist '("\\.json.base\\'" . json-mode))
-  (make-local-variable 'js-indent-level))
-
-(use-package elm-mode
-  :ensure t
-  :mode "\\.elm\\'"
-  :init
-  (setq elm-mode-hook '(elm-indent-simple-mode))
-  :config
-  (add-hook 'elm-mode-hook 'elm-format-on-save-mode))
-
-(use-package idris-mode
-  :ensure t
-  :mode "\\.idr\\'")
-
-(use-package haskell-mode
-  :ensure t
-  :mode "\\.hs\\'"
-  :bind (:map haskell-mode-map
-              ("M-." . haskell-mode-jump-to-def-or-tag)
-              ("C-c C-c" . haskell-compile)
-              ("C-c C-l" . haskell-process-load-or-reload)
-              ("C-`" . haskell-interactive-bring)
-              ("C-c C-t" . haskell-process-do-type)
-              ("C-c C-i" . haskell-process-do-info))
-  :init
-  (setq haskell-stylish-on-save t)
-  (setq haskell-tags-on-save t)
-
-  (setq haskell-compile-cabal-build-command "stack build")
-
-  (setq haskell-process-suggest-remove-import-lines t)
-  (setq haskell-process-auto-import-loaded-modules t)
-  (setq haskell-process-log t)
-  (setq haskell-process-type 'stack-ghci)
-  (setq haskell-indentation-layout-offset 4)
-  (setq haskell-indentation-left-offset 4)
-  :config
-  (add-hook 'haskell-mode-hook 'haskell-indentation-mode)
-  (add-hook 'haskell-mode-hook 'interactive-haskell-mode)
-  (add-hook 'haskell-mode-hook 'haskell-doc-mode)
-  (add-hook 'haskell-mode-hook 'structured-haskell-mode)
-  (add-hook 'haskell-mode-hook 'haskell-auto-insert-module-template)
-  (add-hook 'haskell-mode-hook 'haskell-process)
-  (add-hook 'haskell-mode-hook (lambda ()
-                                 (setq tab-width 4)))
-  (add-hook 'haskell-mode-hook 'subword-mode)
-  ;; (add-hook 'haskell-mode-hook 'hindent-mode)
-  )
-
-(use-package flyspell
-  :config
-  (when (eq system-type 'windows-nt)
-    (add-to-list 'exec-path "C:/Program Files (x86)/Aspell/bin/"))
-  (setq ispell-program-name "aspell" ; use aspell instead of ispell
-        ispell-extra-args '("--sug-mode=ultra"))
-  (add-hook 'text-mode-hook #'flyspell-mode)
-  (add-hook 'prog-mode-hook #'flyspell-prog-mode))
-
-(use-package flycheck
-  :ensure t
-  :config
-  (add-hook 'after-init-hook #'global-flycheck-mode))
-
-(use-package super-save
-  :ensure t
-  :config
-  (super-save-mode +1))
-
 (use-package crux
-  :ensure t
   :bind (("C-c o" . crux-open-with)
          ("M-o" . crux-smart-open-line)
          ("C-c n" . crux-cleanup-buffer-or-region)
@@ -567,72 +334,187 @@ Start `ielm' if it's not already running."
          ([remap kill-whole-line] . crux-kill-whole-line)
          ("C-c s" . crux-ispell-word-then-abbrev)))
 
-(use-package aggressive-indent
+;; ============================================================================
+;; 5. Git, Busca, Autocomplete & Diagnósticos
+;; ============================================================================
+
+(use-package magit
+  :bind ("C-x g" . magit-status))
+
+(use-package diff-hl
+  :hook ((dired-mode . diff-hl-dired-mode)
+         (magit-post-refresh . diff-hl-magit-post-refresh))
+  :init
+  (global-diff-hl-mode 1))
+
+(use-package ag
+  :defer t)
+
+(use-package pt
+  :defer t)
+
+(use-package company
+  :hook (after-init . global-company-mode))
+
+(use-package flycheck
+  :hook (after-init . global-flycheck-mode))
+
+(use-package super-save
+  :config
+  (super-save-mode 1))
+
+(use-package which-key
+  ;; No Emacs 30+ virou nativo; no Emacs 29 ainda é instalado do ELPA
   :ensure t
+  :config
+  (which-key-mode 1))
+
+;; ============================================================================
+;; 6. Lisp & Ecossistema Clojure (100% Lazy)
+;; ============================================================================
+
+(use-package elisp-slime-nav
+  :hook ((emacs-lisp-mode . elisp-slime-nav-mode)
+         (ielm-mode . elisp-slime-nav-mode)))
+
+(use-package paredit
+  :hook ((emacs-lisp-mode . paredit-mode)
+         (lisp-interaction-mode . paredit-mode)
+         (ielm-mode . paredit-mode)
+         (lisp-mode . paredit-mode)
+         (eval-expression-minibuffer-setup . paredit-mode)
+         (clojure-mode . paredit-mode)
+         (cider-repl-mode . paredit-mode))
+  :bind (:map paredit-mode-map
+              ("M-?" . nil)))
+
+(use-package yasnippet
+  :hook (clojure-mode . yas-minor-mode)
+  :config
+  (yas-reload-all))
+
+(use-package aggressive-indent
   :hook ((emacs-lisp-mode . aggressive-indent-mode)
          (clojure-mode . aggressive-indent-mode)))
 
-(use-package diff-hl
-  :ensure t
-  :config
-  (global-diff-hl-mode +1)
-  (add-hook 'dired-mode-hook 'diff-hl-dired-mode)
-  (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh))
+(use-package rainbow-delimiters
+  :hook ((emacs-lisp-mode . rainbow-delimiters-mode)
+         (ielm-mode . rainbow-delimiters-mode)
+         (clojure-mode . rainbow-delimiters-mode)
+         (cider-repl-mode . rainbow-delimiters-mode)
+         (haskell-mode . rainbow-delimiters-mode)))
 
-(use-package which-key
-  :ensure t
-  :config
-  (which-key-mode +1))
+(use-package rainbow-mode
+  :hook (prog-mode . rainbow-mode))
 
-(use-package undo-tree
-  :ensure t
+(use-package clojure-mode
+  :hook (clojure-mode . subword-mode)
+  :init
+  (setenv "LEIN_USE_BOOTCLASSPATH" "no")
   :config
-  ;; autosave the undo-tree history
-  (setq undo-tree-history-directory-alist
-        `((".*" . ,temporary-file-directory)))
-  (setq undo-tree-auto-save-history t))
+  (put-clojure-indent 'flow 'defun)
+  (put-clojure-indent 'fact 1)
+  (put-clojure-indent 'facts 1)
+  (put-clojure-indent 'against-background 0)
+  (put-clojure-indent 'provided 0)
+  (put-clojure-indent 'fnk 'defun)
+  (put-clojure-indent 'mlet 1)
+  (put-clojure-indent 'branch 'defun)
+  (put-clojure-indent 'alet 'defun)
+  (put-clojure-indent 'as-of 'defun)
+  (put-clojure-indent 'request-context 'defun)
+  (put-clojure-indent 'for-all 'defun))
+
+(use-package cider
+  :hook ((cider-mode . eldoc-mode)
+         (cider-repl-mode . eldoc-mode)))
+
+(use-package clj-refactor
+  :hook (clojure-mode . clj-refactor-mode)
+  :custom
+  (cljr-favor-prefix-notation nil)
+  (cljr-auto-clean-ns t)
+  :config
+  (cljr-add-keybindings-with-prefix "C-c C-m"))
+
+;; ============================================================================
+;; 7. Outras Linguagens (Carregamento sob demanda por extensão/hook)
+;; ============================================================================
+
+(use-package ruby-mode
+  :ensure nil
+  :hook (ruby-mode . subword-mode))
+
+(use-package inf-ruby
+  :hook (ruby-mode . inf-ruby-minor-mode))
+
+(use-package erlang
+  :defer t)
+
+(use-package markdown-mode
+  :mode ("\\.md\\'" "\\.markdown\\'"))
+
+(use-package yaml-mode
+  :mode "\\.ya?ml\\'")
+
+(use-package json-mode
+  :mode ("\\.json\\'" "\\.json\\.base\\'")
+  :custom
+  (js-indent-level 4))
+
+(use-package elm-mode
+  :mode "\\.elm\\'"
+  :hook ((elm-mode . elm-indent-simple-mode)
+         (elm-mode . elm-format-on-save-mode)))
+
+(use-package idris-mode
+  :mode "\\.idr\\'")
+
+(use-package haskell-mode
+  :mode "\\.hs\\'"
+  :bind (:map haskell-mode-map
+              ("M-." . haskell-mode-jump-to-def-or-tag)
+              ("C-c C-c" . haskell-compile)
+              ("C-c C-l" . haskell-process-load-or-reload)
+              ("C-`" . haskell-interactive-bring)
+              ("C-c C-t" . haskell-process-do-type)
+              ("C-c C-i" . haskell-process-do-info))
+  :custom
+  (haskell-stylish-on-save t)
+  (haskell-tags-on-save t)
+  (haskell-compile-cabal-build-command "stack build")
+  (haskell-process-suggest-remove-import-lines t)
+  (haskell-process-auto-import-loaded-modules t)
+  (haskell-process-log t)
+  (haskell-process-type 'stack-ghci)
+  (haskell-indentation-layout-offset 4)
+  (haskell-indentation-left-offset 4)
+  :hook ((haskell-mode . haskell-indentation-mode)
+         (haskell-mode . interactive-haskell-mode)
+         (haskell-mode . haskell-doc-mode)
+         (haskell-mode . haskell-auto-insert-module-template)
+         (haskell-mode . subword-mode)))
+
+;; ============================================================================
+;; 8. Ajustes Específicos Windows
+;; ============================================================================
 
 (when (eq system-type 'windows-nt)
-  (setq w32-pass-lwindow-to-system nil)
-  (setq w32-lwindow-modifier 'super) ; Left Windows key
+  (setq w32-pass-lwindow-to-system nil
+        w32-lwindow-modifier 'super
+        w32-pass-rwindow-to-system nil
+        w32-rwindow-modifier 'super
+        w32-pass-apps-to-system nil
+        w32-apps-modifier 'hyper)
 
-  (setq w32-pass-rwindow-to-system nil)
-  (setq w32-rwindow-modifier 'super) ; Right Windows key
+  (when (display-graphic-p)
+    (set-frame-font "Source Code Pro 18" nil t))
 
-  (setq w32-pass-apps-to-system nil)
-  (setq w32-apps-modifier 'hyper) ; Menu/App key
-
-  (set-frame-font "Source Code Pro 18")
   (add-to-list 'exec-path "C:/Program Files/Git/bin")
   (add-to-list 'exec-path "C:/Program Files/Git/mingw64/bin")
-  (setenv "PATH" (concat "C:/Program Files/Git/bin;" "C:/Program Files/Git/mingw64/bin;" (getenv "PATH")))
-  ;; needed for arc-mode
+  (setenv "PATH" (concat "C:/Program Files/Git/bin;"
+                         "C:/Program Files/Git/mingw64/bin;"
+                         (getenv "PATH")))
   (add-to-list 'exec-path "C:/Program Files/7-Zip"))
-
-(custom-set-variables
- ;; custom-set-variables was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(css-indent-offset 2)
- '(package-selected-packages
-   '(ag aggressive-indent anzu avy cider company crux easy-kill edn
-        elisp-slime-nav erlang evil exec-path-from-shell expand-region
-        flx-ido flycheck helm-projectile helm-rg hydra ido-ubiquitous
-        imenu-anywhere inf-clojure inf-ruby inflections magit
-        markdown-mode move-text multiple-cursors noflet paredit
-        projectile pt rainbow-delimiters rainbow-mode rg ripgrep smex
-        spinner super-save use-package which-key yaml-mode yasnippet
-        zenburn-theme zop-to-char ztree))
- '(safe-local-variable-values
-   '((checkdoc-package-keywords-flag)
-     (eval when (require 'rainbow-mode nil t) (rainbow-mode 1))
-     (bug-reference-bug-regexp . "#\\(?2:[[:digit:]]+\\)"))))
-(custom-set-faces
- ;; custom-set-faces was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- )
 
 ;;; init.el ends here
