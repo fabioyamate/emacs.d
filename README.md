@@ -1,10 +1,25 @@
-## Bozhidar's Emacs config
+# emacs.d config
 
-This repo contains my personal Emacs configuration. I don't advise
-people to use it directly and I won't be accepting pull requests
-(after all that's my config, right?).
+Dependencies
 
-I'm putting it here mostly as a source of inspiration. :-)
+* aspell - flycheck
+* git - version control (magit)
+* ripgrep - file search
 
-If you're looking for a nice (and way better structured) setup, check out
-my [Prelude](https://github.com/bbatsov/prelude) project.
+# Language specific
+
+Clojure
+
+```console
+$ brew install clojure
+```
+
+Elm
+
+* elm-format
+
+Haskell
+
+* stack (to be revisited, since ghcup is the current standard with cabal)
+
+Ruby
