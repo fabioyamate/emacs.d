@@ -39,9 +39,9 @@
 ;; 2. Interface, Arquivos e Configurações Gerais
 ;; ============================================================================
 
-(defconst bozhidar-savefile-dir (expand-file-name "savefile" user-emacs-directory))
-(unless (file-exists-p bozhidar-savefile-dir)
-  (make-directory bozhidar-savefile-dir t))
+(defconst savefile-dir (expand-file-name "savefile" user-emacs-directory))
+(unless (file-exists-p savefile-dir)
+  (make-directory savefile-dir t))
 
 (when (fboundp 'tool-bar-mode) (tool-bar-mode -1))
 (menu-bar-mode -1)
@@ -134,6 +134,7 @@
   (defun bozhidar-visit-ielm ()
     "Switch to default `ielm' buffer. Start `ielm' if it's not already running."
     (interactive)
+    (require 'crux)
     (crux-start-or-switch-to 'ielm "*ielm*")))
 
 (use-package ielm
@@ -172,14 +173,14 @@
   :custom
   (savehist-additional-variables '(search-ring regexp-search-ring))
   (savehist-autosave-interval 60)
-  (savehist-file (expand-file-name "savehist" bozhidar-savefile-dir))
+  (savehist-file (expand-file-name "savehist" savefile-dir))
   :config
   (savehist-mode 1))
 
 (use-package recentf
   :ensure nil
   :custom
-  (recentf-save-file (expand-file-name "recentf" bozhidar-savefile-dir))
+  (recentf-save-file (expand-file-name "recentf" savefile-dir))
   (recentf-max-saved-items 500)
   (recentf-max-menu-items 15)
   (recentf-auto-cleanup 'never)
@@ -241,7 +242,7 @@
   (ido-create-new-buffer 'always)
   (ido-use-filename-at-point 'guess)
   (ido-max-prospects 10)
-  (ido-save-directory-list-file (expand-file-name "ido.hist" bozhidar-savefile-dir))
+  (ido-save-directory-list-file (expand-file-name "ido.hist" savefile-dir))
   (ido-default-file-method 'selected-window)
   (ido-auto-merge-work-directories-length -1)
   :config
@@ -263,6 +264,7 @@
   :bind ("M-x" . smex))
 
 (use-package projectile
+  :demand t
   :bind (("s-p" . projectile-command-map)
          ("C-t" . projectile-find-file))
   :custom
@@ -441,6 +443,11 @@
 ;; 7. Outras Linguagens (Carregamento sob demanda por extensão/hook)
 ;; ============================================================================
 
+(use-package css-mode
+  :ensure nil
+  :custom
+  (css-indent-offset 2))
+
 (use-package ruby-mode
   :ensure nil
   :hook (ruby-mode . subword-mode))
@@ -493,7 +500,9 @@
          (haskell-mode . interactive-haskell-mode)
          (haskell-mode . haskell-doc-mode)
          (haskell-mode . haskell-auto-insert-module-template)
-         (haskell-mode . subword-mode)))
+         (haskell-mode . subword-mode))
+  :config
+  (add-hook 'haskell-mode-hook (lambda () (setq-local tab-width 4))))
 
 ;; ============================================================================
 ;; 8. Ajustes Específicos Windows
